@@ -1,0 +1,18 @@
+# Build output
+bin/
+obj/
+out/
+.vs/
+
+# Temporary OCR debug captures
+debug-crops/
+*.user
+*.suo
+
+# Test certificates and generated results may contain personal data
+*.pdf
+*.result.json
+*.error.json
+
+# Logs and local tooling
+*.log
