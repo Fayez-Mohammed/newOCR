@@ -184,7 +184,7 @@ public sealed class CertificateExtractor : ICertificateExtractor, IDisposable
         // ---------- 2) الـ VIN ----------
         // مهم: رقم العقد (17 رقم بس) بيطابق شكل الـ VIN. فبنشترط حرف إنجليزي واحد على الأقل،
         // وبنفضّل الكلمة اللي على نفس صف عنوان "رقم الهيكل".
-        var vinRegex = new Regex(@"(?<![A-Z0-9])[A-HJ-NPR-Z0-9]{17}(?![A-Z0-9])", RegexOptions.IgnoreCase);
+        var vinRegex = new Regex(@"(?<![A-Z0-9])[A-Z0-9]{17}(?![A-Z0-9])", RegexOptions.IgnoreCase);
 
         static (Word? Word, string? Vin) FindVin(IEnumerable<TawToken> candidates, Regex rx)
         {
@@ -809,7 +809,7 @@ public sealed class CertificateExtractor : ICertificateExtractor, IDisposable
 
         var vinWord = words.FirstOrDefault(w =>
         {
-            var m = Regex.Match(w.Text, @"(?<![A-Z0-9])[A-HJ-NPR-Z0-9]{17}(?![A-Z0-9])", RegexOptions.IgnoreCase);
+            var m = Regex.Match(w.Text, @"(?<![A-Z0-9])[A-Z0-9]{17}(?![A-Z0-9])", RegexOptions.IgnoreCase);
             return m.Success && m.Value.Any(char.IsLetter) && m.Value.Any(char.IsDigit);
         });
 
@@ -817,7 +817,7 @@ public sealed class CertificateExtractor : ICertificateExtractor, IDisposable
         // بنقبل 6–20 حرف/رقم في نطاق قسم بيانات الأصل المؤجر.
         vinWord ??= words
             .Where(w => w.BoundingBox.Bottom > H * 0.30 && w.BoundingBox.Bottom < H * 0.60 &&
-                        Regex.IsMatch(w.Text, @"^[A-HJ-NPR-Z0-9]{6,20}$", RegexOptions.IgnoreCase) &&
+                        Regex.IsMatch(w.Text, @"^[A-Z0-9]{6,20}$", RegexOptions.IgnoreCase) &&
                         w.Text.Any(char.IsDigit))
             .OrderBy(w => w.BoundingBox.Bottom)
             .FirstOrDefault();
@@ -825,7 +825,7 @@ public sealed class CertificateExtractor : ICertificateExtractor, IDisposable
         if (vinWord == null)
             return new CertLayout(W, H, certNo, null, null, 0, cells);
 
-        var vinMatch = Regex.Match(vinWord.Text, @"[A-HJ-NPR-Z0-9]{17}", RegexOptions.IgnoreCase);
+        var vinMatch = Regex.Match(vinWord.Text, @"[A-Z0-9]{17}", RegexOptions.IgnoreCase);
         var vin = (vinMatch.Success ? vinMatch.Value : vinWord.Text).ToUpperInvariant();
         double vinBase = vinWord.Letters.Average(l => l.StartBaseLine.Y);
 
